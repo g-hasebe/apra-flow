@@ -839,25 +839,130 @@ function buildVP(svg){
   yA=mb3+24;
   svg.setAttribute('width',W);svg.setAttribute('height',yA);
 }
+
+// ── MP+ 概形図：入口3系統 → 各アプローチ → MP+流入 → MP+内4アップセル ──
+// 戻り値：描画に使った高さ（px）
+function drawPlusOverview(svg, ox, oy){
+  const OW=820;                       // 概形バンドの横幅
+  const title=el('text',{x:ox,y:oy+4,fill:C.plus,'font-size':15,'font-weight':700,'text-anchor':'start','font-family':"'Noto Sans JP',sans-serif"});
+  title.textContent='◆ MP+ 全体概形：顧客はどこから来て、中で何を担うか';svg.appendChild(title);
+  const sub=el('text',{x:ox,y:oy+22,fill:C.textSub,'font-size':10.5,'text-anchor':'start','font-family':"'Noto Sans JP',sans-serif"});
+  sub.textContent='① 入口3系統 →（それぞれのアプローチ）→ ② MP+へ流入 → ③ MP+内で4アップセル';svg.appendChild(sub);
+  const top=oy+38;
+
+  // ── レイアウト：4カラム ──
+  // col1 入口3系統 / col2 各アプローチ / col3 MP+（合流ハブ）/ col4 4アップセル
+  const gap=26;
+  const c1w=150, c2w=224, c4w=150;
+  const c3w=OW-(c1w+c2w+c4w+gap*3);   // MP+ハブ幅（残り）
+  const c1x=ox, c2x=c1x+c1w+gap, c3x=c2x+c2w+gap, c4x=c3x+c3w+gap;
+
+  // 縦位置：入口3系統（3行）
+  const rowH=64, rowGap=18;
+  const entries=[
+    {key:'MP契約者', desc:'MPプロジェクト契約者', appr:['STEP UP / お披露目 /','Rec Rehearsal LIVE 等','LIVE系を介して案内']},
+    {key:'VP契約者', desc:'Voice Planet 契約者', appr:['VP役務コンテンツの完了後','Discord・アフター導線から','MP+へ合流']},
+    {key:'非契約',   desc:'どちらも未契約', appr:['不合格属性/面談前後辞退/','否決者へ LINE一斉送信・','テレ東AD等で掘り起こし']},
+  ];
+  const entryYs=[];
+  entries.forEach((e,i)=>{
+    const ey=top+i*(rowH+rowGap);
+    entryYs.push(ey+rowH/2);
+    // col1 入口
+    svg.appendChild(el('rect',{x:c1x,y:ey,width:c1w,height:rowH,rx:8,fill:'rgba(236,72,153,0.14)',stroke:C.plus,'stroke-width':1.6}));
+    svg.appendChild(Object.assign(el('text',{x:c1x+c1w/2,y:ey+26,'text-anchor':'middle',fill:C.text,'font-size':13,'font-weight':700,'font-family':"'Noto Sans JP',sans-serif"}),{textContent:e.key}));
+    svg.appendChild(Object.assign(el('text',{x:c1x+c1w/2,y:ey+45,'text-anchor':'middle',fill:C.textSub,'font-size':9.5,'font-family':"'Noto Sans JP',sans-serif"}),{textContent:e.desc}));
+    // col1 → col2 矢印
+    svg.appendChild(el('line',{x1:c1x+c1w,y1:ey+rowH/2,x2:c2x,y2:ey+rowH/2,stroke:C.plus,'stroke-width':1.6}));
+    svg.appendChild(el('polygon',{points:`${c2x},${ey+rowH/2} ${c2x-9},${ey+rowH/2-5} ${c2x-9},${ey+rowH/2+5}`,fill:C.plus}));
+    // col2 アプローチ
+    svg.appendChild(el('rect',{x:c2x,y:ey,width:c2w,height:rowH,rx:8,fill:'rgba(236,72,153,0.05)',stroke:'rgba(236,72,153,0.45)','stroke-width':1.2}));
+    svg.appendChild(Object.assign(el('text',{x:c2x+12,y:ey+18,'text-anchor':'start',fill:C.plus,'font-size':10,'font-weight':700,'font-family':"'Noto Sans JP',sans-serif"}),{textContent:'▶ アプローチ'}));
+    e.appr.forEach((ln,j)=>svg.appendChild(Object.assign(el('text',{x:c2x+12,y:ey+34+j*14,'text-anchor':'start',fill:C.text,'font-size':9.5,'font-family':"'Noto Sans JP',sans-serif"}),{textContent:ln})));
+  });
+  const bandBot=top+entries.length*(rowH+rowGap)-rowGap;
+  const bandMid=(entryYs[0]+entryYs[entryYs.length-1])/2;
+
+  // col2 → col3 合流（3本を集約してMP+ハブへ）
+  const busX=c3x-13;
+  entryYs.forEach(my=>{
+    svg.appendChild(el('line',{x1:c2x+c2w,y1:my,x2:busX,y2:my,stroke:C.plus,'stroke-width':1.4}));
+  });
+  svg.appendChild(el('line',{x1:busX,y1:entryYs[0],x2:busX,y2:entryYs[entryYs.length-1],stroke:C.plus,'stroke-width':1.4}));
+  svg.appendChild(el('line',{x1:busX,y1:bandMid,x2:c3x,y2:bandMid,stroke:C.plus,'stroke-width':1.8}));
+  svg.appendChild(el('polygon',{points:`${c3x},${bandMid} ${c3x-9},${bandMid-5} ${c3x-9},${bandMid+5}`,fill:C.plus}));
+
+  // col3 MP+ ハブ（合流点）
+  const hubY=top, hubH=bandBot-top;
+  svg.appendChild(el('rect',{x:c3x,y:hubY,width:c3w,height:hubH,rx:10,fill:'rgba(236,72,153,0.16)',stroke:C.plus,'stroke-width':2}));
+  svg.appendChild(Object.assign(el('text',{x:c3x+c3w/2,y:hubY+hubH/2-14,'text-anchor':'middle',fill:C.text,'font-size':14,'font-weight':700,'font-family':"'Noto Sans JP',sans-serif"}),{textContent:'🌟 MP+ へ流入'}));
+  svg.appendChild(Object.assign(el('text',{x:c3x+c3w/2,y:hubY+hubH/2+6,'text-anchor':'middle',fill:C.textSub,'font-size':9.5,'font-family':"'Noto Sans JP',sans-serif"}),{textContent:'音楽活動の場 /'}));
+  svg.appendChild(Object.assign(el('text',{x:c3x+c3w/2,y:hubY+hubH/2+20,'text-anchor':'middle',fill:C.textSub,'font-size':9.5,'font-family':"'Noto Sans JP',sans-serif"}),{textContent:'MP+プラン入会'}));
+
+  // col3 → col4（4アップセルへ扇状に）
+  const upsells=[
+    {t:'オンラインライブ(OL)', s:'配信・企画ライブで集客'},
+    {t:'イベント', s:'交流会・練習会等'},
+    {t:'セールス', s:'商品・楽曲の提案／面談'},
+    {t:'ボイトレ', s:'受講の促し（単独運用）'},
+  ];
+  const uH=52, uGap=14;
+  const uTotal=upsells.length*uH+(upsells.length-1)*uGap;
+  const uTop=top+(hubH-uTotal)/2;
+  upsells.forEach((u,i)=>{
+    const uy=uTop+i*(uH+uGap);
+    const umid=uy+uH/2;
+    // hub右辺中央 → 各アップセル
+    svg.appendChild(el('path',{d:`M ${c3x+c3w} ${hubY+hubH/2} C ${c4x-16} ${hubY+hubH/2}, ${c4x-16} ${umid}, ${c4x} ${umid}`,fill:'none',stroke:C.plus,'stroke-width':1.4}));
+    svg.appendChild(el('polygon',{points:`${c4x},${umid} ${c4x-9},${umid-5} ${c4x-9},${umid+5}`,fill:C.plus}));
+    registerRect(svg,c4x,uy,c4w,uH,'アップセル:'+u.t);
+    svg.appendChild(el('rect',{x:c4x,y:uy,width:c4w,height:uH,rx:8,fill:'rgba(236,72,153,0.12)',stroke:C.plus,'stroke-width':1.5}));
+    svg.appendChild(Object.assign(el('text',{x:c4x+c4w/2,y:uy+22,'text-anchor':'middle',fill:C.text,'font-size':11,'font-weight':700,'font-family':"'Noto Sans JP',sans-serif"}),{textContent:u.t}));
+    svg.appendChild(Object.assign(el('text',{x:c4x+c4w/2,y:uy+39,'text-anchor':'middle',fill:C.textSub,'font-size':9,'font-family':"'Noto Sans JP',sans-serif"}),{textContent:u.s}));
+  });
+
+  // カラム見出し
+  const heads=[['① 入口（3系統）',c1x,c1w],['（各系統へのアプローチ）',c2x,c2w],['② MP+ 流入',c3x,c3w],['③ MP+内 4アップセル',c4x,c4w]];
+  heads.forEach(([tx,hx,hw])=>{
+    svg.appendChild(Object.assign(el('text',{x:hx+hw/2,y:bandBot+22,'text-anchor':'middle',fill:C.textSub,'font-size':10,'font-weight':700,'font-family':"'Noto Sans JP',sans-serif"}),{textContent:tx}));
+  });
+
+  // 区切り線（概形と本編詳細の境界）
+  const sepY=bandBot+40;
+  svg.appendChild(el('line',{x1:ox,y1:sepY,x2:ox+OW,y2:sepY,stroke:'rgba(236,72,153,0.3)','stroke-width':1,'stroke-dasharray':'6,4'}));
+  svg.appendChild(Object.assign(el('text',{x:ox,y:sepY+18,'text-anchor':'start',fill:C.textSub,'font-size':10,'font-style':'italic','font-family':"'Noto Sans JP',sans-serif"}),{textContent:'↓ 以下は各パートの詳細（入口の内訳・MP+内の施策運用）'}));
+
+  return (sepY+26) - oy;   // 概形バンド全体の高さ
+}
+
 function buildPlus(svg){
-  const W=480,LX=40,NW=300;let y=20;
-  noteBox(svg,LX,y,NW,66,['本流：応募→FS面談→契約→MP/VP→進行中。','MP契約者以外も含め、下記5経路でMP+へ流入。','大元はFS/CS。実線接続は別議論。']);
-  y+=66+24;
+  const W=480,LX=40,NW=300;
+  // ══════════════════════════════════════════════════════════
+  // 【概形バンド】入口3系統 → 各アプローチ → MP+流入 → MP+内4アップセル
+  // ══════════════════════════════════════════════════════════
+  const OVERVIEW_H = drawPlusOverview(svg, LX, 20);
+  let y = 20 + OVERVIEW_H + 40;   // 概形図のぶん本編を下げる
+  noteBox(svg,LX,y,NW,80,['◆ 顧客はどこから来るのか（伊藤メモ）','入口は3系統：MP契約者／VP契約者／非契約。','・MP契約者：LIVE系（STEP UP / お披露目 /','　Rec Rehearsal LIVE 等）を介してMP+へ。','・VP契約者：VP役務の完了後にMP+へ。','・非契約：下記①〜⑤の経路（大元はFS/CS）。']);
+  y+=80+24;
   const routes=[
-    {n:'①',label:'不合格属性',from:'FS面談で不合格（MP・VP）'},
-    {n:'②',label:'面談前辞退者',from:'FS面談前に辞退（MP・VP）'},
-    {n:'③',label:'完了者（招待）',from:'CS役務完了 → 招待（VP）'},
-    {n:'④',label:'面談後辞退者',from:'FS面談後に辞退（MP・VP）'},
-    {n:'⑤',label:'否決者',from:'信販等で否決（VP）'},
+    {n:'A',label:'MP契約者',from:'LIVE系（STEP UP/お披露目/Rec Reh.）経由',sys:true},
+    {n:'B',label:'VP契約者',from:'VP役務コンテンツの完了後に流入',sys:true},
+    {n:'①',label:'不合格属性',from:'FS面談で不合格（非契約）'},
+    {n:'②',label:'面談前辞退者',from:'FS面談前に辞退（非契約）'},
+    {n:'③',label:'完了者（招待）',from:'CS役務完了 → 招待（VP系）'},
+    {n:'④',label:'面談後辞退者',from:'FS面談後に辞退（非契約）'},
+    {n:'⑤',label:'否決者',from:'信販等で否決（非契約）'},
   ];
   const rH=48,rGap=20;
   const BUS_X=LX+NW+40;
   const routeMidYs=[];
-  routes.forEach(({n,label,from})=>{
-    svg.appendChild(el('rect',{x:LX,y:y,width:NW,height:rH,rx:7,fill:'rgba(236,72,153,0.10)',stroke:C.plus,'stroke-width':1.3}));
+  routes.forEach(({n,label,from,sys})=>{
+    const fillC=sys?'rgba(236,72,153,0.18)':'rgba(236,72,153,0.10)';
+    const strokeW=sys?1.8:1.3;
+    svg.appendChild(el('rect',{x:LX,y:y,width:NW,height:rH,rx:7,fill:fillC,stroke:C.plus,'stroke-width':strokeW}));
     registerRect(svg,LX,y,NW,rH,n+' '+label);
     const t1=el('text',{x:LX+16,y:y+19,fill:C.plus,'font-size':14,'font-weight':700,'font-family':"'IBM Plex Mono',monospace"});t1.textContent=n;svg.appendChild(t1);
-    const t2=el('text',{x:LX+42,y:y+19,fill:C.text,'font-size':12,'font-weight':700,'font-family':"'Noto Sans JP',sans-serif"});t2.textContent=label;svg.appendChild(t2);
+    const t2=el('text',{x:LX+42,y:y+19,fill:C.text,'font-size':12,'font-weight':700,'font-family':"'Noto Sans JP',sans-serif"});t2.textContent=label+(sys?'（契約者）':'');svg.appendChild(t2);
     const t3=el('text',{x:LX+42,y:y+37,fill:C.textSub,'font-size':10,'font-family':"'Noto Sans JP',sans-serif"});t3.textContent=from;svg.appendChild(t3);
     const midY=y+rH/2;
     routeMidYs.push(midY);
@@ -893,12 +998,12 @@ function buildPlus(svg){
     const t=el('text',{x:mergeNodeX+18,y:y+36+i*15,fill:C.textSub,'font-size':10,'font-family':"'Noto Sans JP',sans-serif"});t.textContent=ln;svg.appendChild(t);
   });
   y+=60+18;
-  noteBox(svg,LX,y,NW,40,['※ MP契約者は役務完了後そのままMP+へ。','非契約者は①②④⑤の経路、完了者③は招待で流入。']);
-  y+=40+20;
+  noteBox(svg,LX,y,NW,52,['※ 入口3系統の内訳：','・A MP契約者＝LIVE系経由（B以外の主要導線）','・B VP契約者＝役務完了後に流入','・非契約＝①②④⑤の各経路＋③完了者は招待。']);
+  y+=52+20;
   const leftBottom=y;
   const RX=LX+NW+80;
   const RW=440;
-  let ry=20;
+  let ry=20 + OVERVIEW_H + 40;   // 概形図のぶん右カラムも下げる（左カラムと揃える）
   svg.appendChild(Object.assign(el('text',{x:RX,y:ry+6,fill:C.plus,'font-size':14,'font-weight':700,'text-anchor':'start','font-family':"'Noto Sans JP',sans-serif"}),{textContent:'施策運用フロー（MP+内の集客・育成）'}));
   svg.appendChild(Object.assign(el('text',{x:RX,y:ry+24,fill:C.textSub,'font-size':10,'text-anchor':'start','font-family':"'Noto Sans JP',sans-serif"}),{textContent:'既存MP+ユーザーに施策を打ち、面談・企画・楽曲/ボイトレを促す運用。'}));
   ry+=40;
@@ -952,26 +1057,60 @@ function buildPlus(svg){
   svg.appendChild(el('rect',{x:RX,y:ry,width:RW,height:slsH,rx:8,fill:'rgba(236,72,153,0.05)',stroke:'rgba(236,72,153,0.3)','stroke-width':1}));
   salesLines.forEach((ln,i)=>svg.appendChild(Object.assign(el('text',{x:RX+14,y:ry+19+i*16,fill:C.text,'font-size':10,'text-anchor':'start','font-family':"'Noto Sans JP',sans-serif"}),{textContent:ln})));
   ry+=slsH+24;
-  svg.appendChild(Object.assign(el('text',{x:RX,y:ry+4,fill:C.plus,'font-size':12,'font-weight':700,'text-anchor':'start','font-family':"'Noto Sans JP',sans-serif"}),{textContent:'③ 毎月の企画（各ユニット 2〜5件/月）'}));
-  ry+=16;
-  const unitW=(RW-16*2)/3;
-  const units=[
-    {t:'OLユニット',s:'AD系施策が主',d:'オンラインライブ運用'},
-    {t:'セールスユニット',s:'セミナー系が主',d:'商品・楽曲の提案'},
-    {t:'ボイトレ大臣',s:'イベント系が主',d:'講師参加イベント'},
+  svg.appendChild(Object.assign(el('text',{x:RX,y:ry+4,fill:C.plus,'font-size':12,'font-weight':700,'text-anchor':'start','font-family':"'Noto Sans JP',sans-serif"}),{textContent:'③ MP+入所後の「4つの働きかけ」（伊藤メモ）'}));
+  ry+=15;
+  svg.appendChild(Object.assign(el('text',{x:RX,y:ry+10,fill:C.textSub,'font-size':9.5,'text-anchor':'start','font-family':"'Noto Sans JP',sans-serif"}),{textContent:'入所後は OL・イベント・セールス・ボイトレ の4通りで働きかける。'}));
+  ry+=22;
+  // 4つの働きかけ 2×2カード（担当・特性・運用フローの有無）
+  const acts=[
+    {t:'① オンラインライブ(OL)',flow:'企画→実行→振り返り',note:'配信の集客が主。KPI2,000を伸ばす。',std:true},
+    {t:'② イベント',flow:'企画→実行→振り返り',note:'「どれくらい未来まで企画するか」の射程も論点。',std:true},
+    {t:'③ セールス',flow:'※ 企画→実行→振り返りは薄い',note:'アタックリスト運用（下に別フロー）。',std:false},
+    {t:'④ ボイトレ',flow:'企画→実行→振り返り',note:'花凜さん(大西)が1人で全工程。異動で縮小リスク。',std:false},
   ];
-  units.forEach((u,i)=>{
-    const ux=RX+i*(unitW+16);
-    registerRect(svg,ux,ry,unitW,62,u.t+' 企画');
-    svg.appendChild(el('rect',{x:ux,y:ry,width:unitW,height:62,rx:7,fill:'rgba(236,72,153,0.10)',stroke:C.plus,'stroke-width':1.2}));
-    svg.appendChild(Object.assign(el('text',{x:ux+unitW/2,y:ry+19,'text-anchor':'middle',fill:C.text,'font-size':11.5,'font-weight':700,'font-family':"'Noto Sans JP',sans-serif"}),{textContent:u.t}));
-    svg.appendChild(Object.assign(el('text',{x:ux+unitW/2,y:ry+35,'text-anchor':'middle',fill:C.textSub,'font-size':9.5,'font-family':"'Noto Sans JP',sans-serif"}),{textContent:u.s}));
-    svg.appendChild(Object.assign(el('text',{x:ux+unitW/2,y:ry+50,'text-anchor':'middle',fill:C.plus,'font-size':9.5,'font-weight':700,'font-family':"'Noto Sans JP',sans-serif"}),{textContent:u.d}));
+  const aCols=2, aw=(RW-16)/aCols, ah=70;
+  acts.forEach((a,i)=>{
+    const col=i%aCols, row=Math.floor(i/aCols);
+    const ax=RX+col*(aw+16), ay=ry+row*(ah+12);
+    registerRect(svg,ax,ay,aw,ah,'働きかけ:'+a.t);
+    svg.appendChild(el('rect',{x:ax,y:ay,width:aw,height:ah,rx:7,fill:a.std?'rgba(236,72,153,0.10)':'rgba(236,72,153,0.05)',stroke:C.plus,'stroke-width':a.std?1.2:1.4,'stroke-dasharray':a.std?'':'5,3'}));
+    svg.appendChild(Object.assign(el('text',{x:ax+12,y:ay+19,fill:C.text,'font-size':11,'font-weight':700,'text-anchor':'start','font-family':"'Noto Sans JP',sans-serif"}),{textContent:a.t}));
+    svg.appendChild(Object.assign(el('text',{x:ax+12,y:ay+37,fill:a.std?C.plus:C.no,'font-size':9.5,'font-weight':700,'text-anchor':'start','font-family':"'Noto Sans JP',sans-serif"}),{textContent:a.flow}));
+    // noteを折り返し（2行想定）
+    const words=a.note;
+    const half=Math.ceil(words.length/2);
+    const l1=words.length>22?words.slice(0,half):words;
+    const l2=words.length>22?words.slice(half):'';
+    svg.appendChild(Object.assign(el('text',{x:ax+12,y:ay+53,fill:C.textSub,'font-size':9,'text-anchor':'start','font-family':"'Noto Sans JP',sans-serif"}),{textContent:l1}));
+    if(l2)svg.appendChild(Object.assign(el('text',{x:ax+12,y:ay+65,fill:C.textSub,'font-size':9,'text-anchor':'start','font-family':"'Noto Sans JP',sans-serif"}),{textContent:l2}));
   });
-  ry+=62+14;
-  varrow(svg,RX+RW/2,ry,ry+16,C.plus);ry+=16;
+  ry+=2*ah+12+16;
+  // 各フローの中身（誰が・どれくらいの時間か 等）
+  svg.appendChild(el('rect',{x:RX,y:ry,width:RW,height:44,rx:8,fill:'rgba(236,72,153,0.06)',stroke:'rgba(236,72,153,0.4)','stroke-width':1.2,'stroke-dasharray':'4,3'}));
+  svg.appendChild(Object.assign(el('text',{x:RX+14,y:ry+18,fill:C.plus,'font-size':10.5,'font-weight':700,'text-anchor':'start','font-family':"'Noto Sans JP',sans-serif"}),{textContent:'▶ 各フローの中身'}));
+  svg.appendChild(Object.assign(el('text',{x:RX+14,y:ry+34,fill:C.text,'font-size':9.5,'text-anchor':'start','font-family':"'Noto Sans JP',sans-serif"}),{textContent:'企画→実行→振り返りの中に「誰が」「どれくらい時間をかけて」等の詳細がある。'}));
+  ry+=44+16;
+  // セールスの別フロー（アタックリスト運用）
+  svg.appendChild(Object.assign(el('text',{x:RX,y:ry+4,fill:C.plus,'font-size':11,'font-weight':700,'text-anchor':'start','font-family':"'Noto Sans JP',sans-serif"}),{textContent:'▶ セールスの運用フロー（企画型ではない）'}));
+  ry+=14;
+  const saleFlow=['① アタックリストを作成','② 名古屋さん（セールスU長）が判断','　 「未アタックだからアタックしよう」／','　 「支払能力的に見送ろう」等','③ その後、全員に面談が振られる'];
+  const sfH=saleFlow.length*15+16;
+  svg.appendChild(el('rect',{x:RX,y:ry,width:RW,height:sfH,rx:8,fill:'rgba(236,72,153,0.05)',stroke:'rgba(236,72,153,0.35)','stroke-width':1}));
+  saleFlow.forEach((ln,i)=>svg.appendChild(Object.assign(el('text',{x:RX+14,y:ry+19+i*15,fill:C.text,'font-size':10,'text-anchor':'start','font-family':"'Noto Sans JP',sans-serif"}),{textContent:ln})));
+  ry+=sfH+8;
+  // アタックリスト共有の論点
+  svg.appendChild(el('rect',{x:RX,y:ry,width:RW,height:46,rx:8,fill:'rgba(239,68,68,0.05)',stroke:'rgba(239,68,68,0.35)','stroke-width':1,'stroke-dasharray':'4,3'}));
+  svg.appendChild(Object.assign(el('text',{x:RX+14,y:ry+18,fill:C.no,'font-size':10,'font-weight':700,'text-anchor':'start','font-family':"'Noto Sans JP',sans-serif"}),{textContent:'△ 論点：アタックリストは全員で見るべきものでは？'}));
+  svg.appendChild(Object.assign(el('text',{x:RX+14,y:ry+35,fill:C.text,'font-size':9.5,'text-anchor':'start','font-family':"'Noto Sans JP',sans-serif"}),{textContent:'今もOL・イベントから貰うが、足りない分は名古屋さんが新鮮なリストを作成。'}));
+  ry+=46+16;
+  // ボイトレの単独運用リスク
+  svg.appendChild(el('rect',{x:RX,y:ry,width:RW,height:44,rx:8,fill:'rgba(239,68,68,0.05)',stroke:'rgba(239,68,68,0.35)','stroke-width':1,'stroke-dasharray':'4,3'}));
+  svg.appendChild(Object.assign(el('text',{x:RX+14,y:ry+18,fill:C.no,'font-size':10,'font-weight':700,'text-anchor':'start','font-family':"'Noto Sans JP',sans-serif"}),{textContent:'△ ボイトレ：企画〜振り返りまで花凜さん(大西)が単独運用'}));
+  svg.appendChild(Object.assign(el('text',{x:RX+14,y:ry+35,fill:C.text,'font-size':9.5,'text-anchor':'start','font-family':"'Noto Sans JP',sans-serif"}),{textContent:'属人度が高く、異動によって施策が減る可能性がある。'}));
+  ry+=44+16;
+  // 企画を出すまでの共通フロー（従来の内容を維持）
   svg.appendChild(el('rect',{x:RX,y:ry,width:RW,height:58,rx:8,fill:'rgba(236,72,153,0.06)',stroke:'rgba(236,72,153,0.4)','stroke-width':1.3,'stroke-dasharray':'4,3'}));
-  svg.appendChild(Object.assign(el('text',{x:RX+14,y:ry+19,fill:C.plus,'font-size':11,'font-weight':700,'text-anchor':'start','font-family':"'Noto Sans JP',sans-serif"}),{textContent:'▶ 企画を出すまでのフロー'}));
+  svg.appendChild(Object.assign(el('text',{x:RX+14,y:ry+19,fill:C.plus,'font-size':11,'font-weight':700,'text-anchor':'start','font-family':"'Noto Sans JP',sans-serif"}),{textContent:'▶ 企画を出すまでのフロー（OL・イベント等）'}));
   ['各ユニット定例でKPI低進捗の部分に施策を 立案 → 実行 → 振り返り','値引き・経費などお金がかかるもの以外は、武者さん決裁なし'].forEach((ln,i)=>{
     svg.appendChild(Object.assign(el('text',{x:RX+14,y:ry+36+i*15,fill:C.text,'font-size':10,'text-anchor':'start','font-family':"'Noto Sans JP',sans-serif"}),{textContent:'・'+ln}));
   });
