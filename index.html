@@ -1203,17 +1203,32 @@ function buildPlus(svg){
   ry+=16;
   svg.appendChild(Object.assign(el('text',{x:RX,y:ry+10,fill:C.textSub,'font-size':9.5,'text-anchor':'start','font-family':"'Noto Sans JP',sans-serif"}),{textContent:'music-planet-plus.com 上でユーザーが配信。予約→開催→終了がbot通知される。'}));
   ry+=22;
-  svg.appendChild(Object.assign(el('text',{x:RX,y:ry+10,fill:C.textSub,'font-size':10,'font-weight':700,'text-anchor':'start','font-family':"'Noto Sans JP',sans-serif"}),{textContent:'開催できるロール（例）'}));
-  ry+=18;
-  const olRoles=['MP完了者','MP進行中','VP完了者','MP+プラン'];
-  const orCols=4, orw=(RW-10*(orCols-1))/orCols, orh=30;
-  olRoles.forEach((r,i)=>{
-    const rx2=RX+i*(orw+10);
-    svg.appendChild(el('rect',{x:rx2,y:ry,width:orw,height:orh,rx:6,fill:'rgba(236,72,153,0.09)',stroke:C.plus,'stroke-width':1}));
-    svg.appendChild(Object.assign(el('text',{x:rx2+orw/2,y:ry+orh/2,'text-anchor':'middle','dominant-baseline':'middle',fill:C.text,'font-size':10,'font-weight':700,'font-family':"'Noto Sans JP',sans-serif"}),{textContent:r}));
+  svg.appendChild(Object.assign(el('text',{x:RX,y:ry+10,fill:C.textSub,'font-size':10,'font-weight':700,'text-anchor':'start','font-family':"'Noto Sans JP',sans-serif"}),{textContent:'OL・イベントの対象ロール（無料会員・サポーターも含む）'}));
+  ry+=20;
+  // 有料系ロール
+  svg.appendChild(Object.assign(el('text',{x:RX,y:ry+9,fill:C.plus,'font-size':9,'font-weight':700,'text-anchor':'start','font-family':"'Noto Sans JP',sans-serif"}),{textContent:'▶ MP/VP契約者・有料会員向け'}));
+  ry+=14;
+  const olPaid=['MP完了者','MP進行中','MP進行中_REC完了','MP+プラン','否決者_フェーズ2','VP完了者'];
+  const paidCols=3, pw=(RW-10*(paidCols-1))/paidCols, prh=28;
+  olPaid.forEach((r,i)=>{
+    const col=i%paidCols, row=Math.floor(i/paidCols);
+    const rx2=RX+col*(pw+10), ry2=ry+row*(prh+8);
+    svg.appendChild(el('rect',{x:rx2,y:ry2,width:pw,height:prh,rx:6,fill:'rgba(236,72,153,0.10)',stroke:C.plus,'stroke-width':1}));
+    svg.appendChild(Object.assign(el('text',{x:rx2+pw/2,y:ry2+prh/2,'text-anchor':'middle','dominant-baseline':'middle',fill:C.text,'font-size':9.5,'font-weight':700,'font-family':"'Noto Sans JP',sans-serif"}),{textContent:r}));
   });
-  ry+=orh+12;
-  const olLines=['● 通常ライブに加え、企画ライブ（例：SUPER LIVE GP・七夕祭り開会式等）を運営が開催','● 無料会員は「参加費無料ライブへの参加不可」→ MP+プラン入会で参加可能に（入会価値の核）','● ①〜③の OL施策・企画は、この開催数（KPI 2,000）を伸ばすための集客が主目的'];
+  ry+=Math.ceil(olPaid.length/paidCols)*(prh+8)+8;
+  // 無料系ロール（MP+を無料利用）
+  svg.appendChild(Object.assign(el('text',{x:RX,y:ry+9,fill:C.textSub,'font-size':9,'font-weight':700,'text-anchor':'start','font-family':"'Noto Sans JP',sans-serif"}),{textContent:'▶ MP+を無料利用している方向け'}));
+  ry+=14;
+  const olFree=['サポーター','無料会員'];
+  const freeCols=3, fw=(RW-10*(freeCols-1))/freeCols, frh=28;
+  olFree.forEach((r,i)=>{
+    const rx2=RX+i*(fw+10);
+    svg.appendChild(el('rect',{x:rx2,y:ry,width:fw,height:frh,rx:6,fill:'rgba(236,72,153,0.045)',stroke:'rgba(236,72,153,0.55)','stroke-width':1,'stroke-dasharray':'4,2'}));
+    svg.appendChild(Object.assign(el('text',{x:rx2+fw/2,y:ry+frh/2,'text-anchor':'middle','dominant-baseline':'middle',fill:C.text,'font-size':9.5,'font-weight':700,'font-family':"'Noto Sans JP',sans-serif"}),{textContent:r}));
+  });
+  ry+=frh+12;
+  const olLines=['● 通常ライブに加え、企画ライブ（例：SUPER LIVE GP・七夕祭り開会式等）を運営が開催','● 無料会員・サポーターも無料ライブは開催・参加可。ただし選考ありイベントは自動落選','　（有料会員との差別化。有料イベントは応募可／楽曲・ストア購入やアー写ランクに制限）','● ①〜③の OL施策・企画は、この開催数（KPI 2,000）を伸ばすための集客が主目的'];
   const olH=olLines.length*16+16;
   svg.appendChild(el('rect',{x:RX,y:ry,width:RW,height:olH,rx:8,fill:'rgba(236,72,153,0.05)',stroke:'rgba(236,72,153,0.3)','stroke-width':1}));
   olLines.forEach((ln,i)=>svg.appendChild(Object.assign(el('text',{x:RX+14,y:ry+20+i*16,fill:C.text,'font-size':10,'text-anchor':'start','font-family':"'Noto Sans JP',sans-serif"}),{textContent:ln})));
